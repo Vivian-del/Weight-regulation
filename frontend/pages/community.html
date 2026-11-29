@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康体重管理系统 - 讨论社群</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* 讨论社群页特有样式 */
+        .page-header {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .page-title {
+            font-size: 32px;
+            color: #4a90e2;
+            margin-bottom: 15px;
+        }
+
+        .page-subtitle {
+            font-size: 18px;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 高级Logo样式 */
+        .logo {
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a8d8ea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: 1px;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-text:hover {
+            transform: scale(1.05);
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #a8d8ea, transparent);
+            border-radius: 3px;
+            opacity: 0.7;
+        }
+
+        .community-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .community-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .community-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-title {
+            font-size: 20px;
+            color: #4a90e2;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .card-content {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .card-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .join-btn {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .join-btn:hover {
+            background-color: #357abd;
+        }
+
+        .joined-btn {
+            background-color: #e0e0e0;
+            color: #666;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        /* 帖子区域样式 */
+        .forum-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin: 40px 0;
+        }
+
+        .forum-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .forum-title {
+            font-size: 24px;
+            color: #4a90e2;
+        }
+
+        .create-post-btn {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .create-post-btn:hover {
+            background-color: #357abd;
+        }
+
+        .post-form {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .post-form input[type="text"],
+        .post-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .post-form textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .cancel-btn {
+            background-color: #e0e0e0;
+            color: #666;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .submit-btn {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background-color: #357abd;
+        }
+
+        /* 帖子列表样式 */
+        .posts-container {
+            margin-top: 20px;
+        }
+
+        .post {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .post-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #4a90e2;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .user-info h4 {
+            margin: 0;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .post-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .post-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .post-content {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 20px;
+            padding-top: 10px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .action-btn:hover {
+            color: #4a90e2;
+        }
+
+        .action-btn.liked {
+            color: #ff4757;
+        }
+
+        /* 评论区域样式 */
+        .comments-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+            display: none;
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .comment-form input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .comment-form button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .comment-form button:hover {
+            background-color: #357abd;
+        }
+
+        .comments-list {
+            margin-left: 20px;
+        }
+
+        .comment {
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .comment:last-child {
+            border-bottom: none;
+        }
+
+        .comment-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .comment-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #a8d8ea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .comment-username {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .comment-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .comment-content {
+            color: #666;
+            font-size: 14px;
+            margin-left: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .community-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 28px;
+            }
+
+            .forum-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .post-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <span class="logo-text">健康体重管理</span>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html">首页</a></li>
+                    <li id="dashboardMenuItem" style="display: none;">
+                        <a href="dashboard.html">仪表盘</a>
+                    </li>
+                    <li>
+                        <a href="#" class="dropdown-toggle">我的</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#">预约记录</a></li>
+                            <li><a href="javascript:void(0)" onclick="handleLogout()">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container">
+        <div class="page-header">
+            <h1 class="page-title">健康讨论社群</h1>
+            <p class="page-subtitle">加入我们的社区，与志同道合的朋友一起分享健康生活经验，互相鼓励支持</p>
+        </div>
+
+        <div class="community-grid">
+            <div class="community-card">
+                <h3 class="card-title">减重经验分享</h3>
+                <p class="card-content">分享您的减重历程、成功经验和遇到的挑战，帮助他人少走弯路。</p>
+                <div class="card-stats">
+                    <span>📝 128 篇分享</span>
+                    <span>👥 542 人参与</span>
+                </div>
+                <button class="join-btn" onclick="toggleJoin(this, '减重经验分享')">加入社群</button>
+            </div>
+
+            <div class="community-card">
+                <h3 class="card-title">健康食谱交流</h3>
+                <p class="card-content">分享低卡美味的健康食谱，讨论营养搭配，让健康饮食变得简单有趣。</p>
+                <div class="card-stats">
+                    <span>🍽️ 89 个食谱</span>
+                    <span>👥 321 人参与</span>
+                </div>
+                <button class="join-btn" onclick="toggleJoin(this, '健康食谱交流')">加入社群</button>
+            </div>
+
+            <div class="community-card">
+                <h3 class="card-title">运动健身讨论</h3>
+                <p class="card-content">交流各种运动方式、健身计划，找到最适合您的运动方案。</p>
+                <div class="card-stats">
+                    <span>💪 156 个话题</span>
+                    <span>👥 689 人参与</span>
+                </div>
+                <button class="join-btn" onclick="toggleJoin(this, '运动健身讨论')">加入社群</button>
+            </div>
+
+            <div class="community-card">
+                <h3 class="card-title">心理支持小组</h3>
+                <p class="card-content">在减重路上互相鼓励，分享心理调适经验，保持积极心态。</p>
+                <div class="card-stats">
+                    <span>❤️ 76 个话题</span>
+                    <span>👥 234 人参与</span>
+                </div>
+                <button class="join-btn" onclick="toggleJoin(this, '心理支持小组')">加入社群</button>
+            </div>
+        </div>
+
+        <!-- 帖子区域 -->
+        <div class="forum-section">
+            <div class="forum-header">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <h2 class="forum-title">最新讨论</h2>
+                    <select id="communityFilter" onchange="filterPostsByCommunity()">
+                        <option value="">全部社群</option>
+                        <option value="减重经验分享">减重经验分享</option>
+                        <option value="健康食谱交流">健康食谱交流</option>
+                        <option value="运动健身讨论">运动健身讨论</option>
+                        <option value="心理支持小组">心理支持小组</option>
+                    </select>
+                </div>
+                <button class="create-post-btn" onclick="showPostForm()">发表新帖子</button>
+            </div>
+
+            <!-- 发帖表单 -->
+            <div class="post-form" id="postForm">
+                <select id="postCommunity" required>
+                    <option value="">请选择所属社群</option>
+                    <option value="减重经验分享">减重经验分享</option>
+                    <option value="健康食谱交流">健康食谱交流</option>
+                    <option value="运动健身讨论">运动健身讨论</option>
+                    <option value="心理支持小组">心理支持小组</option>
+                </select>
+                <input type="text" id="postTitle" placeholder="请输入帖子标题..." required>
+                <textarea id="postContent" placeholder="分享您的想法、经验或问题..." required></textarea>
+                <div class="form-actions">
+                    <button class="cancel-btn" onclick="hidePostForm()">取消</button>
+                    <button class="submit-btn" onclick="createPost()">发布</button>
+                </div>
+            </div>
+
+            <!-- 帖子列表 -->
+            <div class="posts-container" id="postsContainer">
+                <!-- 帖子将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 健康体重管理系统 - 科学管理，健康生活</p>
+        </div>
+    </footer>
+
+    <script>
+        // 退出登录函数
+        function handleLogout() {
+            // 清除localStorage中的登录信息
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+
+            // 刷新页面，此时仪表盘菜单项会自动隐藏
+            window.location.href = '../index.html';
+        }
+
+        // 移动端菜单切换 - 添加检查确保元素存在
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navMenu = document.querySelector('.nav-menu');
+        if (menuToggle && navMenu) {
+            menuToggle.addEventListener('click', function () {
+                navMenu.classList.toggle('show');
+            });
+        }
+
+        // 检查用户登录状态并显示/隐藏仪表盘菜单
+        const dashboardMenuItem = document.getElementById('dashboardMenuItem');
+        function checkLoginStatus() {
+            const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+            if (token && dashboardMenuItem) {
+                dashboardMenuItem.style.display = 'block';
+            } else if (dashboardMenuItem) {
+                dashboardMenuItem.style.display = 'none';
+            }
+        }
+
+        // 初始检查登录状态
+        checkLoginStatus();
+
+        // 获取用户信息
+        function getCurrentUser() {
+            const userStr = localStorage.getItem('user');
+            return userStr ? JSON.parse(userStr) : { username: '匿名用户', avatar: '匿' };
+        }
+
+        // 切换加入/退出社群
+        function toggleJoin(button, communityName) {
+            // 检查登录状态
+            const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+            if (!token) {
+                alert('请先登录后再加入社群');
+                return;
+            }
+
+            // 从localStorage获取已加入的社群
+            let joinedCommunities = JSON.parse(localStorage.getItem('joinedCommunities') || '[]');
+
+            if (button.classList.contains('join-btn')) {
+                // 加入社群
+                joinedCommunities.push(communityName);
+                button.classList.remove('join-btn');
+                button.classList.add('joined-btn');
+                button.textContent = '已加入';
+                alert(`成功加入「${communityName}」社群！`);
+            } else {
+                // 退出社群
+                joinedCommunities = joinedCommunities.filter(c => c !== communityName);
+                button.classList.remove('joined-btn');
+                button.classList.add('join-btn');
+                button.textContent = '加入社群';
+                alert(`已退出「${communityName}」社群`);
+            }
+
+            // 保存到localStorage
+            localStorage.setItem('joinedCommunities', JSON.stringify(joinedCommunities));
+        }
+
+        // 显示发帖表单
+        function showPostForm() {
+            // 检查登录状态
+            const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+            if (!token) {
+                alert('请先登录后再发帖');
+                return;
+            }
+
+            const postForm = document.getElementById('postForm');
+            postForm.style.display = 'block';
+        }
+
+        // 隐藏发帖表单
+        function hidePostForm() {
+            const postForm = document.getElementById('postForm');
+            postForm.style.display = 'none';
+            // 清空表单
+            document.getElementById('postCommunity').value = '';
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postContent').value = '';
+        }
+
+        // 创建帖子
+        function createPost() {
+            const community = document.getElementById('postCommunity').value;
+            const title = document.getElementById('postTitle').value;
+            const content = document.getElementById('postContent').value;
+
+            if (!community) {
+                alert('请选择所属社群');
+                return;
+            }
+
+            if (!title || !content) {
+                alert('请填写标题和内容');
+                return;
+            }
+
+            // 检查用户是否已加入该社群
+            const joinedCommunities = JSON.parse(localStorage.getItem('joinedCommunities') || '[]');
+            if (!joinedCommunities.includes(community)) {
+                alert(`请先加入「${community}」社群后再发帖`);
+                return;
+            }
+
+            const user = getCurrentUser();
+            const post = {
+                id: Date.now(),
+                community: community,
+                title: title,
+                content: content,
+                user: user.username,
+                avatar: user.username.charAt(0).toUpperCase(),
+                time: new Date().toLocaleString('zh-CN'),
+                likes: 0,
+                comments: [],
+                liked: false
+            };
+
+            // 获取现有帖子
+            let posts = JSON.parse(localStorage.getItem('posts') || '[]');
+            // 添加新帖子到开头
+            posts.unshift(post);
+            // 保存到localStorage
+            localStorage.setItem('posts', JSON.stringify(posts));
+
+            // 隐藏表单并清空
+            hidePostForm();
+            // 更新帖子列表
+            displayPosts();
+
+            alert('帖子发布成功！');
+        }
+
+        // 显示帖子列表
+        function displayPosts() {
+            const postsContainer = document.getElementById('postsContainer');
+            const posts = JSON.parse(localStorage.getItem('posts') || '[]');
+
+            if (posts.length === 0) {
+                postsContainer.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">暂无帖子，快来发表第一个吧！</p>';
+                return;
+            }
+
+            postsContainer.innerHTML = '';
+
+            posts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'post';
+                postElement.dataset.id = post.id;
+
+                postElement.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-user">
+                            <div class="user-avatar">${post.avatar}</div>
+                            <div class="user-info">
+                                <h4>${post.user}</h4>
+                                <span class="post-time">${post.time}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <h3 class="post-title">${post.title}</h3>
+                    <p class="post-content">${post.content}</p>
+                    <div class="post-actions">
+                        <button class="action-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike(this, ${post.id})"><i class="icon">❤️</i> <span>${post.likes}</span></button>
+                        <button class="action-btn" onclick="toggleComments(this, ${post.id})"><i class="icon">💬</i> <span>${post.comments.length}</span></button>
+                    </div>
+                    <div class="comments-section" id="comments-${post.id}">
+                        <div class="comment-form">
+                            <input type="text" placeholder="写下您的评论..." onkeypress="handleCommentKeyPress(event, this, ${post.id})">
+                            <button onclick="addComment(this.previousElementSibling, ${post.id})")>发送</button>
+                        </div>
+                        <div class="comments-list" id="comments-list-${post.id}">
+                            ${renderComments(post.comments)}
+                        </div>
+                    </div>
+                `;
+
+                postsContainer.appendChild(postElement);
+            });
+        }
+
+        // 渲染评论列表
+        function renderComments(comments) {
+            if (comments.length === 0) {
+                return '<p style="text-align: center; color: #999; font-size: 14px; padding: 10px;">暂无评论，快来发表评论吧！</p>';
+            }
+
+            return comments.map(comment => `
+                <div class="comment">
+                    <div class="comment-user">
+                        <div class="comment-avatar">${comment.avatar}</div>
+                        <span class="comment-username">${comment.user}</span>
+                        <span class="comment-time">${comment.time}</span>
+                    </div>
+                    <p class="comment-content">${comment.content}</p>
+                </div>
+            `).join('');
+        }
+
+        // 切换点赞状态
+        function toggleLike(button, postId) {
+            // 检查登录状态
+            const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+            if (!token) {
+                alert('请先登录后再点赞');
+                return;
+            }
+
+            let posts = JSON.parse(localStorage.getItem('posts') || '[]');
+            const postIndex = posts.findIndex(p => p.id === postId);
+
+            if (postIndex !== -1) {
+                if (posts[postIndex].liked) {
+                    // 取消点赞
+                    posts[postIndex].likes--;
+                    posts[postIndex].liked = false;
+                    button.classList.remove('liked');
+                } else {
+                    // 点赞
+                    posts[postIndex].likes++;
+                    posts[postIndex].liked = true;
+                    button.classList.add('liked');
+                }
+
+                // 更新点赞数量
+                button.querySelector('span').textContent = posts[postIndex].likes;
+                // 保存到localStorage
+                localStorage.setItem('posts', JSON.stringify(posts));
+            }
+        }
+
+        // 切换评论区显示
+        function toggleComments(button, postId) {
+            const commentsSection = document.getElementById(`comments-${postId}`);
+            commentsSection.style.display = commentsSection.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // 添加评论
+        function addComment(input, postId) {
+            const content = input.value.trim();
+
+            if (!content) {
+                alert('评论内容不能为空');
+                return;
+            }
+
+            // 检查登录状态
+            const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+            if (!token) {
+                alert('请先登录后再评论');
+                return;
+            }
+
+            const user = getCurrentUser();
+            const comment = {
+                id: Date.now(),
+                user: user.username,
+                avatar: user.username.charAt(0).toUpperCase(),
+                content: content,
+                time: new Date().toLocaleString('zh-CN')
+            };
+
+            let posts = JSON.parse(localStorage.getItem('posts') || '[]');
+            const postIndex = posts.findIndex(p => p.id === postId);
+
+            if (postIndex !== -1) {
+                posts[postIndex].comments.push(comment);
+                localStorage.setItem('posts', JSON.stringify(posts));
+
+                // 更新评论列表
+                const commentsList = document.getElementById(`comments-list-${postId}`);
+                commentsList.innerHTML = renderComments(posts[postIndex].comments);
+
+                // 更新评论数量
+                const commentCountElement = button.querySelector('span');
+                if (commentCountElement) {
+                    commentCountElement.textContent = posts[postIndex].comments.length;
+                }
+
+                // 清空输入框
+                input.value = '';
+            }
+        }
+
+        // 处理评论输入框回车事件
+        function handleCommentKeyPress(event, input, postId) {
+            if (event.key === 'Enter') {
+                addComment(input, postId);
+            }
+        }
+
+        // 根据社群筛选帖子
+        function filterPostsByCommunity() {
+            const selectedCommunity = document.getElementById('communityFilter').value;
+            displayPosts(selectedCommunity);
+        }
+
+        // 显示帖子列表
+        function displayPosts(filterCommunity = '') {
+            const postsContainer = document.getElementById('postsContainer');
+            let posts = JSON.parse(localStorage.getItem('posts') || '[]');
+
+            // 根据社群筛选帖子
+            if (filterCommunity) {
+                posts = posts.filter(post => post.community === filterCommunity);
+            }
+
+            if (posts.length === 0) {
+                postsContainer.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">暂无帖子，快来发表第一个吧！</p>';
+                return;
+            }
+
+            postsContainer.innerHTML = '';
+
+            posts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'post';
+                postElement.dataset.id = post.id;
+
+                postElement.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-user">
+                            <div class="user-avatar">${post.avatar}</div>
+                            <div class="user-info">
+                                <h4>${post.user}</h4>
+                                <span class="post-time">${post.time}</span>
+                            </div>
+                        </div>
+                        <div class="post-community">${post.community}</div>
+                    </div>
+                    <h3 class="post-title">${post.title}</h3>
+                    <p class="post-content">${post.content}</p>
+                    <div class="post-actions">
+                        <button class="action-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike(this, ${post.id})"><i class="icon">❤️</i> <span>${post.likes}</span></button>
+                        <button class="action-btn" onclick="toggleComments(this, ${post.id})"><i class="icon">💬</i> <span>${post.comments.length}</span></button>
+                    </div>
+                    <div class="comments-section" id="comments-${post.id}">
+                        <div class="comment-form">
+                            <input type="text" placeholder="写下您的评论..." onkeypress="handleCommentKeyPress(event, this, ${post.id})">
+                            <button onclick="addComment(this.previousElementSibling, ${post.id})">发送</button>
+                        </div>
+                        <div class="comments-list" id="comments-list-${post.id}">
+                            ${renderComments(post.comments)}
+                        </div>
+                    </div>
+                `;
+
+                postsContainer.appendChild(postElement);
+            });
+        }
+
+        // 渲染评论列表
+        function renderComments(comments) {
+            if (comments.length === 0) {
+                return '<p style="text-align: center; color: #999; font-size: 14px; padding: 10px;">暂无评论，快来发表评论吧！</p>';
+            }
+
+            return comments.map(comment => `
+                <div class="comment">
+                    <div class="comment-user">
+                        <div class="comment-avatar">${comment.avatar}</div>
+                        <span class="comment-username">${comment.user}</span>
+                        <span class="comment-time">${comment.time}</span>
+                    </div>
+                    <p class="comment-content">${comment.content}</p>
+                </div>
+            `).join('');
+        }
+
+        // 切换点赞状态
+        function toggleLike(button, postId) {
+            // 检查登录状态
+            const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+            if (!token) {
+                alert('请先登录后再点赞');
+                return;
+            }
+
+            let posts = JSON.parse(localStorage.getItem('posts') || '[]');
+            const postIndex = posts.findIndex(p => p.id === postId);
+
+            if (postIndex !== -1) {
+                if (posts[postIndex].liked) {
+                    // 取消点赞
+                    posts[postIndex].likes--;
+                    posts[postIndex].liked = false;
+                    button.classList.remove('liked');
+                } else {
+                    // 点赞
+                    posts[postIndex].likes++;
+                    posts[postIndex].liked = true;
+                    button.classList.add('liked');
+                }
+
+                // 更新点赞数量
+                button.querySelector('span').textContent = posts[postIndex].likes;
+                // 保存到localStorage
+                localStorage.setItem('posts', JSON.stringify(posts));
+            }
+        }
+
+        // 切换评论区显示
+        function toggleComments(button, postId) {
+            const commentsSection = document.getElementById(`comments-${postId}`);
+            commentsSection.style.display = commentsSection.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // 添加评论
+        function addComment(input, postId) {
+            const content = input.value.trim();
+
+            if (!content) {
+                alert('评论内容不能为空');
+                return;
+            }
+
+            // 检查登录状态
+            const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+            if (!token) {
+                alert('请先登录后再评论');
+                return;
+            }
+
+            const user = getCurrentUser();
+            const comment = {
+                id: Date.now(),
+                user: user.username,
+                avatar: user.username.charAt(0).toUpperCase(),
+                content: content,
+                time: new Date().toLocaleString('zh-CN')
+            };
+
+            let posts = JSON.parse(localStorage.getItem('posts') || '[]');
+            const postIndex = posts.findIndex(p => p.id === postId);
+
+            if (postIndex !== -1) {
+                posts[postIndex].comments.push(comment);
+                localStorage.setItem('posts', JSON.stringify(posts));
+
+                // 更新评论列表
+                const commentsList = document.getElementById(`comments-list-${postId}`);
+                commentsList.innerHTML = renderComments(posts[postIndex].comments);
+
+                // 更新评论数量
+                const commentButton = document.querySelector(`.post[data-id="${postId}"] .action-btn:nth-child(2)`);
+                if (commentButton) {
+                    commentButton.querySelector('span').textContent = posts[postIndex].comments.length;
+                }
+
+                // 清空输入框
+                input.value = '';
+            }
+        }
+
+        // 处理评论输入框回车事件
+        function handleCommentKeyPress(event, input, postId) {
+            if (event.key === 'Enter') {
+                addComment(input, postId);
+            }
+        }
+
+        // 初始化页面
+        function init() {
+            // 显示已加入的社群状态
+            const joinedCommunities = JSON.parse(localStorage.getItem('joinedCommunities') || '[]');
+            const joinButtons = document.querySelectorAll('.join-btn');
+
+            joinButtons.forEach(button => {
+                const communityName = button.onclick.toString().match(/'([^']+)'/)[1];
+                if (joinedCommunities.includes(communityName)) {
+                    button.classList.remove('join-btn');
+                    button.classList.add('joined-btn');
+                    button.textContent = '已加入';
+                }
+            });
+
+            // 显示帖子列表
+            displayPosts();
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

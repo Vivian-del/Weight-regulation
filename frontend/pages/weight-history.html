@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康体重管理系统 - 体重记录历史</title>
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- 动态加载Chart.js用于图表展示 -->
+    <script>
+        // 动态加载Chart.js库
+        function loadChartJS() {
+            return new Promise((resolve, reject) => {
+                // 检查Chart.js是否已加载
+                if (typeof Chart !== 'undefined') {
+                    resolve();
+                    return;
+                }
+
+                // 创建script标签
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+                script.defer = true;
+
+                // 加载完成回调
+                script.onload = resolve;
+                script.onerror = reject;
+
+                // 添加到head
+                document.head.appendChild(script);
+            });
+        }
+    </script>
+    <style>
+        /* 体重记录历史页面特有样式 */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f5f7fa;
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 高级Logo样式 */
+        .logo {
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a8d8ea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: 1px;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-text:hover {
+            transform: scale(1.05);
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #a8d8ea, transparent);
+            border-radius: 3px;
+            opacity: 0.7;
+        }
+
+        .weight-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .weight-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .weight-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .weight-card i {
+            font-size: 36px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .weight-card h3 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .weight-card p {
+            color: #666;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .filter-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .filter-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .filter-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-item label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .filter-item select,
+        .filter-item input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+            background: white;
+        }
+
+        .filter-item select:focus,
+        .filter-item input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .apply-filter-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            height: fit-content;
+        }
+
+        .apply-filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .chart-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .weight-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-options {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-item {
+                min-width: 100%;
+            }
+
+            .apply-filter-btn {
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            .page-header h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <span class="logo-text">健康体重管理</span>
+                </div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="../index.html">
+                            首页
+                            <span class="menu-indicator"></span>
+                        </a>
+                    </li>
+                    <li id="dashboardMenuItem">
+                        <a href="dashboard.html">
+                            仪表盘
+                            <span class="menu-indicator"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="dropdown-toggle">
+                            我的
+                            <span class="menu-indicator"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#">预约记录</a></li>
+                            <li><a href="javascript:void(0)" onclick="handleLogout()">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="page-container">
+        <div class="page-header">
+            <h1>体重记录历史</h1>
+            <p>追踪您的体重变化趋势，了解您的健康进度</p>
+        </div>
+
+        <!-- 体重统计卡片 -->
+        <div class="weight-cards">
+            <div class="weight-card">
+                <i class="fas fa-balance-scale"></i>
+                <h3 id="currentWeight">--</h3>
+                <p>当前体重 (kg)</p>
+            </div>
+            <div class="weight-card">
+                <i class="fas fa-target"></i>
+                <h3 id="goalWeight">--</h3>
+                <p>目标体重 (kg)</p>
+            </div>
+            <div class="weight-card">
+                <i class="fas fa-weight-hanging"></i>
+                <h3 id="totalChange">--</h3>
+                <p>总体变化 (kg)</p>
+            </div>
+            <div class="weight-card">
+                <i class="fas fa-calendar-alt"></i>
+                <h3 id="recordCount">--</h3>
+                <p>记录次数</p>
+            </div>
+        </div>
+
+
+
+        <!-- 筛选器 -->
+        <div class="filter-container">
+            <div class="filter-title">筛选记录</div>
+            <div class="filter-options">
+                <div class="filter-item">
+                    <label for="timeRange">时间范围</label>
+                    <select id="timeRange">
+                        <option value="all">全部时间</option>
+                        <option value="7days">最近7天</option>
+                        <option value="30days">最近30天</option>
+                        <option value="90days">最近3个月</option>
+                        <option value="180days">最近6个月</option>
+                        <option value="365days">最近1年</option>
+                        <option value="custom">自定义</option>
+                    </select>
+                </div>
+                <div class="filter-item" id="customDateRange" style="display: none;">
+                    <label for="startDate">开始日期</label>
+                    <input type="date" id="startDate">
+                </div>
+                <div class="filter-item" id="customEndDateRange" style="display: none;">
+                    <label for="endDate">结束日期</label>
+                    <input type="date" id="endDate">
+                </div>
+                <button class="apply-filter-btn" onclick="applyFilter()">
+                    <i class="fas fa-filter"></i> 应用筛选
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 健康体重管理系统 - 科学管理，健康生活</p>
+        </div>
+    </footer>
+
+    <script>
+        // 退出登录函数
+        function handleLogout() {
+            // 清除localStorage中的登录信息
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+
+            // 刷新页面，此时仪表盘菜单项会自动隐藏
+            window.location.href = '../index.html';
+        }
+
+        // 全局变量
+        let weightRecords = [];
+        let filteredRecords = [];
+
+        // 确保DOM完全加载后再执行脚本
+        document.addEventListener('DOMContentLoaded', function () {
+            // 检查用户是否已登录
+            const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+            if (!token) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+            }
+
+            // 获取并显示用户名（如果需要）
+            const userData = localStorage.getItem('user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                // 这里可以显示用户名在页面上
+            }
+
+            // 显示/隐藏仪表盘菜单
+            const dashboardMenuItem = document.getElementById('dashboardMenuItem');
+            if (token && dashboardMenuItem) {
+                dashboardMenuItem.style.display = 'block';
+            }
+
+            // 移动端菜单切换
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navMenu = document.querySelector('.nav-menu');
+            if (menuToggle && navMenu) {
+                menuToggle.addEventListener('click', function () {
+                    navMenu.classList.toggle('show');
+                });
+            }
+
+            // 监听时间范围选择
+            document.getElementById('timeRange').addEventListener('change', function () {
+                const customDateRange = document.getElementById('customDateRange');
+                const customEndDateRange = document.getElementById('customEndDateRange');
+
+                if (this.value === 'custom') {
+                    customDateRange.style.display = 'block';
+                    customEndDateRange.style.display = 'block';
+                } else {
+                    customDateRange.style.display = 'none';
+                    customEndDateRange.style.display = 'none';
+                }
+            });
+
+            // 初始化页面
+            initializePage();
+        });
+
+        // 初始化页面
+        async function initializePage() {
+            // 加载体重记录
+            await loadWeightRecords();
+
+            // 设置默认日期范围（如果选择自定义）
+            const today = new Date();
+            const lastMonth = new Date();
+            lastMonth.setMonth(today.getMonth() - 1);
+
+            document.getElementById('endDate').valueAsDate = today;
+            document.getElementById('startDate').valueAsDate = lastMonth;
+
+
+        }
+
+        // 加载体重记录
+        async function loadWeightRecords(startDate = null, endDate = null) {
+            try {
+                // 获取认证token
+                const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+                if (!token) {
+                    alert('请先登录');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                // 构建API URL，包含查询参数
+                let apiUrl = 'http://localhost:3002/api/weight?';
+                const params = new URLSearchParams();
+
+                // 添加分页参数
+                params.append('limit', '100'); // 增加限制以获取更多记录
+                params.append('offset', '0');
+
+                // 添加日期范围参数
+                if (startDate) {
+                    params.append('start_date', startDate);
+                }
+                if (endDate) {
+                    params.append('end_date', endDate);
+                }
+
+                apiUrl += params.toString();
+
+                // 调用后端API获取体重记录
+                const response = await fetch(apiUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('获取体重记录失败');
+                }
+
+                const responseData = await response.json();
+
+                // 检查API响应格式
+                if (responseData.success && responseData.records) {
+                    weightRecords = responseData.records;
+                } else if (Array.isArray(responseData)) {
+                    // 如果直接返回数组，使用该数组
+                    weightRecords = responseData;
+                } else {
+                    console.error('API响应格式不正确:', responseData);
+                    weightRecords = [];
+                }
+
+                // 按日期降序排序（最新的在前）
+                weightRecords.sort((a, b) => {
+                    const dateA = new Date(`${a.record_date} ${a.record_time || '00:00:00'}`);
+                    const dateB = new Date(`${b.record_date} ${b.record_time || '00:00:00'}`);
+                    return dateB - dateA;
+                });
+
+                // 初始化筛选记录为全部记录
+                filteredRecords = [...weightRecords];
+
+                // 更新统计信息
+                updateStatistics();
+            } catch (error) {
+                console.error('加载体重记录错误:', error);
+            }
+        }
+
+        // 添加模拟数据功能已移除，现在使用真实的后端API数据
+        function addMockData() {
+            console.log('模拟数据功能已移除，请使用真实的后端API数据');
+        }
+
+        // 更新统计信息
+        function updateStatistics() {
+            if (weightRecords.length === 0) {
+                return;
+            }
+
+            // 按日期升序排序计算变化
+            const sortedRecords = [...weightRecords].sort((a, b) =>
+                new Date(`${a.record_date} ${a.record_time || '00:00:00'}`) -
+                new Date(`${b.record_date} ${b.record_time || '00:00:00'}`)
+            );
+
+            // 当前体重（最新记录）
+            const currentWeight = weightRecords[0].weight;
+
+            // 初始体重（最早记录）
+            const initialWeight = sortedRecords[0].weight;
+
+            // 计算总体变化
+            const totalChange = Math.round((currentWeight - initialWeight) * 10) / 10;
+
+            // 获取目标体重（从用户设置中获取，如果没有则显示默认值）
+            const userData = localStorage.getItem('user');
+            let goalWeight = 70; // 默认目标体重
+
+            if (userData) {
+                const user = JSON.parse(userData);
+                if (user.goalWeight) {
+                    goalWeight = user.goalWeight;
+                }
+            }
+
+            // 更新统计卡片
+            document.getElementById('currentWeight').textContent = currentWeight + ' kg';
+            document.getElementById('goalWeight').textContent = goalWeight + ' kg';
+
+            // 格式化总体变化显示
+            const totalChangeElement = document.getElementById('totalChange');
+            if (totalChange > 0) {
+                totalChangeElement.textContent = '+' + totalChange + ' kg';
+                totalChangeElement.style.color = '#F44336';
+            } else if (totalChange < 0) {
+                totalChangeElement.textContent = totalChange + ' kg';
+                totalChangeElement.style.color = '#4CAF50';
+            } else {
+                totalChangeElement.textContent = totalChange + ' kg';
+                totalChangeElement.style.color = '#999';
+            }
+
+            document.getElementById('recordCount').textContent = weightRecords.length;
+        }
+
+        // 应用筛选
+        async function applyFilter() {
+            const timeRange = document.getElementById('timeRange').value;
+            let startDate, endDate;
+
+            const today = new Date();
+
+            // 根据选择的时间范围设置日期
+            switch (timeRange) {
+                case '7days':
+                    startDate = new Date(today);
+                    startDate.setDate(today.getDate() - 7);
+                    endDate = today;
+                    break;
+                case '30days':
+                    startDate = new Date(today);
+                    startDate.setDate(today.getDate() - 30);
+                    endDate = today;
+                    break;
+                case '90days':
+                    startDate = new Date(today);
+                    startDate.setMonth(today.getMonth() - 3);
+                    endDate = today;
+                    break;
+                case '180days':
+                    startDate = new Date(today);
+                    startDate.setMonth(today.getMonth() - 6);
+                    endDate = today;
+                    break;
+                case '365days':
+                    startDate = new Date(today);
+                    startDate.setFullYear(today.getFullYear() - 1);
+                    endDate = today;
+                    break;
+                case 'custom':
+                    startDate = new Date(document.getElementById('startDate').value);
+                    endDate = new Date(document.getElementById('endDate').value);
+                    break;
+                default: // 'all'
+                    // 加载所有记录
+                    await loadWeightRecords();
+                    return;
+            }
+
+            // 转换为字符串格式进行比较
+            const startDateStr = startDate.toISOString().split('T')[0];
+            const endDateStr = endDate.toISOString().split('T')[0];
+
+            // 使用后端API筛选记录
+            await loadWeightRecords(startDateStr, endDateStr);
+        }
+
+
+    </script>
+</body>
+
+</html>

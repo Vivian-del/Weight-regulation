@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康体重管理系统 - 首页</title>
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* 首页特有样式 */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            flex: 1;
+            padding: 0;
+        }
+
+        .hero {
+            position: relative;
+            height: 100vh;
+            margin: 0;
+            border-radius: 0;
+            overflow: hidden;
+            box-shadow: none;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+            color: white;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+            background: linear-gradient(45deg, #fff, #e3f2fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            margin-bottom: 40px;
+            max-width: 700px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 确保导航栏在图片上方 */
+        header {
+            position: relative;
+            z-index: 1000;
+        }
+
+        .logo {
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a8d8ea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: 1px;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-text:hover {
+            transform: scale(1.05);
+        }
+
+        /* 添加一个微妙的发光效果 */
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #a8d8ea, transparent);
+            border-radius: 3px;
+            opacity: 0.7;
+        }
+
+        .logo-link {
+            text-decoration: none;
+            color: inherit;
+            display: inline-block;
+        }
+
+        /* 页脚样式调整 */
+        footer {
+            position: relative;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .hero-subtitle {
+                font-size: 16px;
+                margin-bottom: 30px;
+            }
+
+            .login-btn {
+                padding: 15px 35px;
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 28px;
+            }
+
+            .hero-subtitle {
+                font-size: 14px;
+                margin-bottom: 25px;
+            }
+
+            .login-btn {
+                padding: 12px 30px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <span class="logo-text">健康体重管理</span>
+                </div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="index.html" class="active">
+                            首页
+                            <span class="menu-indicator"></span>
+                        </a>
+                    </li>
+                    <li id="dashboardMenuItem" style="display: none;">
+                        <a href="../frontend/pages/dashboard.html">
+                            仪表盘
+                            <span class="menu-indicator"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="dropdown-toggle">
+                            我的
+                            <span class="menu-indicator"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#">预约记录</a></li>
+                            <li><a href="javascript:void(0)" onclick="handleLogout()">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区 - 全屏图片 -->
+    <main>
+        <section class="hero">
+            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
+                alt="健康生活" class="hero-image">
+            <div class="hero-content">
+                <h1 class="hero-title">开启您的健康体重管理之旅</h1>
+                <p class="hero-subtitle">科学管理体重，养成健康习惯，让每一天都充满活力与自信</p>
+                <a href="#" class="login-btn"
+                    onclick="document.getElementById('loginWindow').style.display='block'; return false;">登录系统</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 健康体重管理系统 - 科学管理，健康生活</p>
+        </div>
+    </footer>
+
+    <!-- 模态窗口 - 登录和注册 -->
+    <div id="loginWindow"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 2000; display: none;">
+        <div
+            style="background: white; border-radius: 15px; padding: 30px; width: 90%; max-width: 400px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #333; margin: 0;">用户登录</h2>
+                <button onclick="document.getElementById('loginWindow').style.display='none';"
+                    style="background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+            <form id="loginForm" action="#" method="post">
+                <div id="loginError"
+                    style="display: none; background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label for="loginUsername"
+                        style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">用户名</label>
+                    <input type="text" id="loginUsername" name="username" required
+                        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label for="loginPassword"
+                        style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">密码</label>
+                    <input type="password" id="loginPassword" name="password" required
+                        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+                </div>
+                <button type="submit"
+                    style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: all 0.3s ease;">登录</button>
+                <p style="text-align: center; margin-top: 20px; color: #666;">还没有账号？ <a href="#"
+                        onclick="document.getElementById('loginWindow').style.display='none'; showRegisterWindow(); return false;"
+                        style="color: #667eea; text-decoration: none;">立即注册</a></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="registerWindow"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 2000; display: none;">
+        <div
+            style="background: white; border-radius: 15px; padding: 30px; width: 90%; max-width: 400px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #333; margin: 0;">用户注册</h2>
+                <button onclick="document.getElementById('registerWindow').style.display='none';"
+                    style="background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+            <form id="registerForm" action="#" method="post">
+                <div id="registerError"
+                    style="display: none; background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label for="registerUsername"
+                        style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">用户名</label>
+                    <input type="text" id="registerUsername" name="username" required
+                        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label for="registerEmail"
+                        style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">邮箱</label>
+                    <input type="email" id="registerEmail" name="email" required
+                        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label for="registerPassword"
+                        style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">密码</label>
+                    <input type="password" id="registerPassword" name="password" required
+                        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+                </div>
+                <button type="submit"
+                    style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: all 0.3s ease;">注册</button>
+                <p style="text-align: center; margin-top: 20px; color: #666;">已有账号？ <a href="#"
+                        onclick="document.getElementById('registerWindow').style.display='none'; showLoginWindow(); return false;"
+                        style="color: #667eea; text-decoration: none;">立即登录</a></p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 退出登录函数
+        function handleLogout() {
+            // 清除登录信息
+            sessionStorage.removeItem('token');
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+
+            // 刷新页面，此时仪表盘菜单项会自动隐藏
+            window.location.href = 'index.html';
+        }
+
+        // 确保DOM完全加载后再执行脚本
+        document.addEventListener('DOMContentLoaded', function () {
+            // 移动端菜单切换
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navMenu = document.querySelector('.nav-menu');
+            const dashboardMenuItem = document.getElementById('dashboardMenuItem');
+
+            // 检查用户登录状态并显示/隐藏仪表盘菜单
+            function checkLoginStatus() {
+                // 同时检查sessionStorage和localStorage中的token
+                let token = sessionStorage.getItem('token');
+                if (!token) {
+                    token = localStorage.getItem('token');
+                }
+                if (token && dashboardMenuItem) {
+                    dashboardMenuItem.style.display = 'block';
+                } else if (dashboardMenuItem) {
+                    dashboardMenuItem.style.display = 'none';
+                }
+            }
+
+            // 初始检查登录状态
+            checkLoginStatus();
+
+            if (menuToggle && navMenu) {
+                menuToggle.addEventListener('click', function () {
+                    navMenu.classList.toggle('show');
+                });
+            }
+
+            // 添加菜单激活状态
+            const currentPage = window.location.pathname.split('/').pop();
+            const menuLinks = document.querySelectorAll('.nav-menu a');
+
+            menuLinks.forEach(link => {
+                const linkPage = link.getAttribute('href');
+                if (linkPage === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+
+            // 模态窗口处理
+            const loginWindow = document.getElementById('loginWindow');
+            const registerWindow = document.getElementById('registerWindow');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+
+            // 确保窗口不会默认显示
+            loginWindow.style.display = 'none';
+            registerWindow.style.display = 'none';
+
+            // 移除了点击窗口外部自动关闭的功能，提升用户体验
+
+            // 表单提交处理
+            if (loginForm) {
+                loginForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+
+                    const username = document.getElementById('loginUsername').value;
+                    const password = document.getElementById('loginPassword').value;
+
+                    try {
+                        // 调用后端登录API
+                        const response = await fetch('http://localhost:3002/api/auth/login', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ username, password })
+                        });
+
+                        if (!response.ok) {
+                            // 尝试获取具体错误信息
+                            const errorData = await response.json().catch(() => ({}));
+                            throw new Error(errorData.message || '登录失败，请检查用户名和密码');
+                        }
+
+                        const data = await response.json();
+                        console.log('登录成功:', data);
+
+                        // 存储token和用户信息
+                        sessionStorage.setItem('token', data.token);
+                        localStorage.setItem('user', JSON.stringify(data.user));
+
+                        // 更新菜单显示状态
+                        checkLoginStatus();
+
+                        alert('登录成功！欢迎回来，' + data.user.username);
+                        loginWindow.style.display = 'none';
+
+                        // 登录成功后跳转到仪表盘页面
+                        window.location.href = 'pages/dashboard.html';
+                    } catch (error) {
+                        console.error('登录错误:', error);
+                        const errorDiv = document.getElementById('loginError');
+                        errorDiv.textContent = error.message;
+                        errorDiv.style.display = 'block';
+                    }
+                });
+            }
+
+            if (registerForm) {
+                registerForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+
+                    const username = document.getElementById('registerUsername').value;
+                    const email = document.getElementById('registerEmail').value;
+                    const password = document.getElementById('registerPassword').value;
+
+                    try {
+                        // 调用后端注册API
+                        const response = await fetch('http://localhost:3002/api/auth/register', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ username, email, password })
+                        });
+
+                        if (!response.ok) {
+                            // 尝试获取具体错误信息
+                            const errorData = await response.json().catch(() => ({}));
+                            throw new Error(errorData.message || '注册失败，请稍后再试');
+                        }
+
+                        const data = await response.json();
+                        console.log('注册成功:', data);
+
+                        alert('注册成功！请登录');
+                        registerWindow.style.display = 'none';
+                        // 调用showLoginWindow函数确保登录窗口居中显示
+                        showLoginWindow();
+                    } catch (error) {
+                        console.error('注册错误:', error);
+                        const errorDiv = document.getElementById('registerError');
+                        errorDiv.textContent = error.message;
+                        errorDiv.style.display = 'block';
+                    }
+                });
+            }
+
+            // 添加显示窗口的函数，确保始终在页面正中间显示
+            window.showLoginWindow = function () {
+                loginWindow.style.display = 'flex';
+                loginWindow.style.justifyContent = 'center';
+                loginWindow.style.alignItems = 'center';
+                // 确保弹窗在页面滚动时仍保持居中
+                loginWindow.style.position = 'fixed';
+                loginWindow.style.top = '0';
+                loginWindow.style.left = '0';
+                loginWindow.style.width = '100%';
+                loginWindow.style.height = '100%';
+                loginWindow.style.zIndex = '1000';
+            };
+
+            window.showRegisterWindow = function () {
+                registerWindow.style.display = 'flex';
+                registerWindow.style.justifyContent = 'center';
+                registerWindow.style.alignItems = 'center';
+                // 确保弹窗在页面滚动时仍保持居中
+                registerWindow.style.position = 'fixed';
+                registerWindow.style.top = '0';
+                registerWindow.style.left = '0';
+                registerWindow.style.width = '100%';
+                registerWindow.style.height = '100%';
+                registerWindow.style.zIndex = '1000';
+            };
+
+            // 确保登录按钮的点击事件正确绑定
+            const loginBtn = document.querySelector('.login-btn');
+            if (loginBtn) {
+                loginBtn.onclick = function (e) {
+                    e.preventDefault();
+                    showLoginWindow();
+                };
+            }
+        });
+    </script>
+</body>
+
+</html>

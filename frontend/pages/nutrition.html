@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康体重管理系统 - 营养饮食建议</title>
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* 营养饮食页面特有样式 */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f5f7fa;
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 高级Logo样式 */
+        .logo {
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a8d8ea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: 1px;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .logo-text:hover {
+            transform: scale(1.05);
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #a8d8ea, transparent);
+            border-radius: 3px;
+            opacity: 0.7;
+        }
+
+        .nutrition-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 15px;
+            padding: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-button {
+            padding: 12px 30px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .tab-button:hover:not(.active) {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nutrition-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        .card-title i {
+            margin-right: 10px;
+            color: #667eea;
+        }
+
+        .nutrition-guidelines {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .guideline-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .guideline-item h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+        }
+
+        .guideline-item h4 i {
+            margin-right: 8px;
+            color: #667eea;
+        }
+
+        .guideline-item ul {
+            padding-left: 25px;
+            color: #666;
+        }
+
+        .guideline-item li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .recipe-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .recipe-image {
+            height: 200px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .recipe-content {
+            padding: 20px;
+        }
+
+        .recipe-title {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .recipe-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .recipe-meta i {
+            margin-right: 5px;
+            color: #667eea;
+        }
+
+        .recipe-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .view-recipe-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .view-recipe-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .generate-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .generate-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .dietary-preferences {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .preference-item {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .preference-item input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .meal-plan {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .meal-plan h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+        }
+
+        .meal-plan h4 i {
+            margin-right: 10px;
+            color: #667eea;
+        }
+
+        .meal-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .meal-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .meal-name {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .meal-details {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .no-dietary-plan {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .no-dietary-plan h3 {
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .nutrition-tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab-button {
+                margin: 5px 0;
+                width: 100%;
+            }
+
+            .nutrition-guidelines,
+            .recipe-grid,
+            .meal-items {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <span class="logo-text">健康体重管理</span>
+                </div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="../index.html">
+                            首页
+                            <span class="menu-indicator"></span>
+                        </a>
+                    </li>
+                    <li id="dashboardMenuItem">
+                        <a href="dashboard.html">
+                            仪表盘
+                            <span class="menu-indicator"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="dropdown-toggle">
+                            我的
+                            <span class="menu-indicator"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#">预约记录</a></li>
+                            <li><a href="javascript:void(0)" onclick="handleLogout()">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="page-container">
+        <div class="page-header">
+            <h1>营养饮食建议</h1>
+            <p>获取科学的饮食建议和健康食谱，帮助您实现体重管理目标</p>
+        </div>
+
+        <!-- 选项卡导航 -->
+        <div class="nutrition-tabs">
+            <button class="tab-button active" onclick="switchTab('guidelines')">
+                <i class="fas fa-book"></i> 饮食指南
+            </button>
+            <button class="tab-button" onclick="switchTab('recipes')">
+                <i class="fas fa-utensils"></i> 健康食谱
+            </button>
+            <button class="tab-button" onclick="switchTab('meal-plan')">
+                <i class="fas fa-calendar-alt"></i> 个性化膳食计划
+            </button>
+        </div>
+
+        <!-- 饮食指南选项卡 -->
+        <div id="guidelines" class="tab-content active">
+            <div class="nutrition-card">
+                <h3 class="card-title"><i class="fas fa-info-circle"></i> 健康饮食基本原则</h3>
+                <div class="nutrition-guidelines">
+                    <div class="guideline-item">
+                        <h4><i class="fas fa-balance-scale"></i> 均衡饮食</h4>
+                        <ul>
+                            <li>摄入适量的蛋白质、碳水化合物和健康脂肪</li>
+                            <li>每餐包含多种颜色的蔬菜和水果</li>
+                            <li>控制食物分量，避免暴饮暴食</li>
+                        </ul>
+                    </div>
+                    <div class="guideline-item">
+                        <h4><i class="fas fa-tint"></i> 充足水分</h4>
+                        <ul>
+                            <li>每天至少饮用8杯水（约2升）</li>
+                            <li>避免或限制含糖饮料和酒精</li>
+                            <li>根据活动量和天气调整饮水量</li>
+                        </ul>
+                    </div>
+                    <div class="guideline-item">
+                        <h4><i class="fas fa-seedling"></i> 增加纤维摄入</h4>
+                        <ul>
+                            <li>多吃全谷物、蔬菜和水果</li>
+                            <li>选择高纤维的零食，如坚果和种子</li>
+                            <li>纤维有助于消化和维持饱腹感</li>
+                        </ul>
+                    </div>
+                    <div class="guideline-item">
+                        <h4><i class="fas fa-ban"></i> 限制加工食品</h4>
+                        <ul>
+                            <li>减少摄入高糖、高盐和高脂肪食品</li>
+                            <li>避免油炸食品和方便食品</li>
+                            <li>选择新鲜、天然的食材</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <h3 class="card-title"><i class="fas fa-bullseye"></i> 针对不同目标的饮食策略</h3>
+                <div class="nutrition-guidelines">
+                    <div class="guideline-item">
+                        <h4><i class="fas fa-fire"></i> 减重饮食</h4>
+                        <ul>
+                            <li>控制总热量摄入，创造热量缺口</li>
+                            <li>增加蛋白质摄入（占总热量的20-30%）</li>
+                            <li>选择低GI（升糖指数）的碳水化合物</li>
+                            <li>多吃蔬菜增加饱腹感</li>
+                        </ul>
+                    </div>
+                    <div class="guideline-item">
+                        <h4><i class="fas fa-dumbbell"></i> 增肌饮食</h4>
+                        <ul>
+                            <li>适当增加热量摄入</li>
+                            <li>高蛋白饮食（每公斤体重1.6-2.2克）</li>
+                            <li>摄入足够的优质碳水化合物提供能量</li>
+                            <li>训练后30分钟内补充蛋白质和碳水</li>
+                        </ul>
+                    </div>
+                    <div class="guideline-item">
+                        <h4><i class="fas fa-heartbeat"></i> 健康维持</h4>
+                        <ul>
+                            <li>保持稳定的热量摄入</li>
+                            <li>均衡的宏量营养素比例</li>
+                            <li>定期监测体重变化</li>
+                            <li>结合适量运动保持健康</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 健康食谱选项卡 -->
+        <div id="recipes" class="tab-content">
+            <div class="nutrition-card">
+                <h3 class="card-title"><i class="fas fa-utensils"></i> 推荐健康食谱</h3>
+                <div class="recipe-grid">
+                    <!-- 早餐食谱 -->
+                    <div class="recipe-card">
+                        <div class="recipe-image">🥣 燕麦早餐碗</div>
+                        <div class="recipe-content">
+                            <h4 class="recipe-title">水果燕麦早餐碗</h4>
+                            <div class="recipe-meta">
+                                <span><i class="fas fa-clock"></i> 准备时间: 10分钟</span>
+                                <span><i class="fas fa-fire"></i> 热量: 320卡</span>
+                            </div>
+                            <p class="recipe-description">健康的燕麦早餐，富含纤维和蛋白质，搭配新鲜水果和坚果，开启充满活力的一天。</p>
+                            <a href="#" class="view-recipe-btn" onclick="showRecipeDetail('oatmeal')">查看详情</a>
+                        </div>
+                    </div>
+
+                    <div class="recipe-card">
+                        <div class="recipe-image">🍳 蛋白质早餐</div>
+                        <div class="recipe-content">
+                            <h4 class="recipe-title">蔬菜蛋卷</h4>
+                            <div class="recipe-meta">
+                                <span><i class="fas fa-clock"></i> 准备时间: 15分钟</span>
+                                <span><i class="fas fa-fire"></i> 热量: 280卡</span>
+                            </div>
+                            <p class="recipe-description">营养丰富的蔬菜蛋卷，含有优质蛋白质和多种维生素，适合需要增加蛋白质摄入的人群。</p>
+                            <a href="#" class="view-recipe-btn" onclick="showRecipeDetail('omelet')">查看详情</a>
+                        </div>
+                    </div>
+
+                    <!-- 午餐食谱 -->
+                    <div class="recipe-card">
+                        <div class="recipe-image">🥗 健康沙拉</div>
+                        <div class="recipe-content">
+                            <h4 class="recipe-title">藜麦鸡肉沙拉</h4>
+                            <div class="recipe-meta">
+                                <span><i class="fas fa-clock"></i> 准备时间: 20分钟</span>
+                                <span><i class="fas fa-fire"></i> 热量: 420卡</span>
+                            </div>
+                            <p class="recipe-description">均衡的藜麦鸡肉沙拉，含有优质蛋白质、全谷物和新鲜蔬菜，是理想的午餐选择。</p>
+                            <a href="#" class="view-recipe-btn" onclick="showRecipeDetail('quinoa')">查看详情</a>
+                        </div>
+                    </div>
+
+                    <div class="recipe-card">
+                        <div class="recipe-image">🍲 营养汤品</div>
+                        <div class="recipe-content">
+                            <h4 class="recipe-title">蔬菜豆腐汤</h4>
+                            <div class="recipe-meta">
+                                <span><i class="fas fa-clock"></i> 准备时间: 25分钟</span>
+                                <span><i class="fas fa-fire"></i> 热量: 180卡</span>
+                            </div>
+                            <p class="recipe-description">低热量的蔬菜豆腐汤，富含植物蛋白和多种维生素，适合减重期间食用。</p>
+                            <a href="#" class="view-recipe-btn" onclick="showRecipeDetail('tofu')">查看详情</a>
+                        </div>
+                    </div>
+
+                    <!-- 晚餐食谱 -->
+                    <div class="recipe-card">
+                        <div class="recipe-image">🐟 海鲜料理</div>
+                        <div class="recipe-content">
+                            <h4 class="recipe-title">烤三文鱼配蔬菜</h4>
+                            <div class="recipe-meta">
+                                <span><i class="fas fa-clock"></i> 准备时间: 30分钟</span>
+                                <span><i class="fas fa-fire"></i> 热量: 380卡</span>
+                            </div>
+                            <p class="recipe-description">富含欧米茄-3脂肪酸的烤三文鱼，搭配新鲜烤蔬菜，健康又美味的晚餐选择。</p>
+                            <a href="#" class="view-recipe-btn" onclick="showRecipeDetail('salmon')">查看详情</a>
+                        </div>
+                    </div>
+
+                    <div class="recipe-card">
+                        <div class="recipe-image">🌱 素食选项</div>
+                        <div class="recipe-content">
+                            <h4 class="recipe-title">蔬菜炒饭</h4>
+                            <div class="recipe-meta">
+                                <span><i class="fas fa-clock"></i> 准备时间: 20分钟</span>
+                                <span><i class="fas fa-fire"></i> 热量: 320卡</span>
+                            </div>
+                            <p class="recipe-description">营养均衡的蔬菜炒饭，使用糙米增加纤维摄入，适合素食者和健康饮食爱好者。</p>
+                            <a href="#" class="view-recipe-btn" onclick="showRecipeDetail('friedRice')">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 个性化膳食计划选项卡 -->
+        <div id="meal-plan" class="tab-content">
+            <div class="nutrition-card">
+                <h3 class="card-title"><i class="fas fa-magic"></i> 创建您的个性化膳食计划</h3>
+                <form id="mealPlanForm">
+                    <div class="form-group">
+                        <label for="dietaryGoal">饮食目标</label>
+                        <select id="dietaryGoal" required>
+                            <option value="">请选择目标</option>
+                            <option value="weightLoss">减重</option>
+                            <option value="muscleGain">增肌</option>
+                            <option value="maintenance">维持健康</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="calorieIntake">每日热量摄入目标（千卡）</label>
+                        <select id="calorieIntake" required>
+                            <option value="">请选择热量范围</option>
+                            <option value="1200-1500">1200-1500</option>
+                            <option value="1500-1800">1500-1800</option>
+                            <option value="1800-2100">1800-2100</option>
+                            <option value="2100-2400">2100-2400</option>
+                            <option value="2400+">2400以上</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="dietaryType">饮食类型偏好</label>
+                        <select id="dietaryType" required>
+                            <option value="">请选择饮食类型</option>
+                            <option value="balanced">均衡饮食</option>
+                            <option value="highProtein">高蛋白</option>
+                            <option value="lowCarb">低碳水</option>
+                            <option value="vegetarian">素食</option>
+                            <option value="vegan">纯素食</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>饮食偏好和限制</label>
+                        <div class="dietary-preferences">
+                            <div class="preference-item">
+                                <input type="checkbox" id="noMeat">
+                                <label for="noMeat">不吃肉类</label>
+                            </div>
+                            <div class="preference-item">
+                                <input type="checkbox" id="noFish">
+                                <label for="noFish">不吃鱼类</label>
+                            </div>
+                            <div class="preference-item">
+                                <input type="checkbox" id="noDairy">
+                                <label for="noDairy">不吃乳制品</label>
+                            </div>
+                            <div class="preference-item">
+                                <input type="checkbox" id="noGluten">
+                                <label for="noGluten">无麸质</label>
+                            </div>
+                            <div class="preference-item">
+                                <input type="checkbox" id="noEggs">
+                                <label for="noEggs">不吃鸡蛋</label>
+                            </div>
+                            <div class="preference-item">
+                                <input type="checkbox" id="noNuts">
+                                <label for="noNuts">不吃坚果</label>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="generate-button">
+                        <i class="fas fa-calendar-plus"></i> 生成膳食计划
+                    </button>
+                </form>
+            </div>
+
+            <div class="nutrition-card">
+                <h3 class="card-title"><i class="fas fa-calendar-check"></i> 您的个性化膳食计划</h3>
+                <div id="noMealPlan" class="no-dietary-plan">
+                    <h3>您还没有生成膳食计划</h3>
+                    <p>请在上方填写您的饮食偏好，生成专属于您的膳食计划</p>
+                </div>
+                <div id="mealPlanDetails" style="display: none;">
+                    <!-- 动态生成的膳食计划将显示在这里 -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 食谱详情模态框 -->
+    <div id="recipeModal" class="modal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; overflow-y: auto;">
+        <div
+            style="background: white; max-width: 800px; margin: 50px auto; padding: 30px; border-radius: 15px; position: relative;">
+            <span onclick="closeRecipeModal()"
+                style="position: absolute; top: 20px; right: 30px; font-size: 24px; cursor: pointer;">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 健康体重管理系统 - 科学管理，健康生活</p>
+        </div>
+    </footer>
+
+    <script>
+        // 退出登录函数
+        function handleLogout() {
+            // 清除localStorage中的登录信息
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+
+            // 刷新页面，此时仪表盘菜单项会自动隐藏
+            window.location.href = '../index.html';
+        }
+
+        // 确保DOM完全加载后再执行脚本
+        document.addEventListener('DOMContentLoaded', function () {
+            // 检查用户是否已登录
+            const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+            if (!token) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+            }
+
+            // 获取并显示用户名（如果需要）
+            const userData = localStorage.getItem('user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                // 这里可以显示用户名在页面上
+            }
+
+            // 显示/隐藏仪表盘菜单
+            const dashboardMenuItem = document.getElementById('dashboardMenuItem');
+            if (token && dashboardMenuItem) {
+                dashboardMenuItem.style.display = 'block';
+            }
+
+            // 移动端菜单切换
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navMenu = document.querySelector('.nav-menu');
+            if (menuToggle && navMenu) {
+                menuToggle.addEventListener('click', function () {
+                    navMenu.classList.toggle('show');
+                });
+            }
+
+            // 检查现有膳食计划，页面刷新后自动显示
+            checkExistingMealPlan();
+
+            // 表单提交事件
+            const mealPlanForm = document.getElementById('mealPlanForm');
+            if (mealPlanForm) {
+                mealPlanForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    generateMealPlan();
+                });
+            }
+        });
+
+        // 切换选项卡
+        function switchTab(tabId) {
+            // 隐藏所有选项卡内容
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // 移除所有按钮的活跃状态
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // 显示选中的选项卡内容和按钮
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // 显示食谱详情
+        function showRecipeDetail(recipeId) {
+            const recipeDetails = {
+                oatmeal: {
+                    title: '水果燕麦早餐碗',
+                    image: '🥣',
+                    prepTime: '10分钟',
+                    calories: '320卡',
+                    ingredients: [
+                        '燕麦片 50克',
+                        '牛奶 200毫升（或植物奶）',
+                        '香蕉 1根',
+                        '蓝莓 30克',
+                        '杏仁片 15克',
+                        '蜂蜜 10克（可选）'
+                    ],
+                    instructions: [
+                        '将燕麦片放入碗中',
+                        '倒入热牛奶，静置5分钟让燕麦变软',
+                        '香蕉切片，与蓝莓一起放在燕麦上',
+                        '撒上杏仁片，淋上蜂蜜（可选）',
+                        '搅拌均匀即可食用'
+                    ],
+                    nutrition: '蛋白质10g，碳水化合物52g，脂肪8g，纤维8g'
+                },
+                omelet: {
+                    title: '蔬菜蛋卷',
+                    image: '🍳',
+                    prepTime: '15分钟',
+                    calories: '280卡',
+                    ingredients: [
+                        '鸡蛋 3个',
+                        '菠菜 50克',
+                        '番茄 1个',
+                        '洋葱 1/4个',
+                        '盐和胡椒 少许',
+                        '橄榄油 5克'
+                    ],
+                    instructions: [
+                        '将鸡蛋打散，加入少许盐和胡椒',
+                        '蔬菜洗净切碎',
+                        '热锅加油，倒入鸡蛋液',
+                        '待鸡蛋底部凝固，铺上蔬菜',
+                        '从一侧卷起，煎至金黄色',
+                        '切段上桌'
+                    ],
+                    nutrition: '蛋白质22g，碳水化合物8g，脂肪20g，纤维3g'
+                },
+                quinoa: {
+                    title: '藜麦鸡肉沙拉',
+                    image: '🥗',
+                    prepTime: '20分钟',
+                    calories: '420卡',
+                    ingredients: [
+                        '煮熟的藜麦 100克',
+                        '鸡胸肉 100克',
+                        '黄瓜 1/2根',
+                        '番茄 1个',
+                        '紫洋葱 1/4个',
+                        '橄榄油 10克',
+                        '柠檬汁 15克',
+                        '盐和胡椒 少许'
+                    ],
+                    instructions: [
+                        '鸡胸肉煮熟切丁',
+                        '黄瓜、番茄、洋葱洗净切丁',
+                        '将所有食材放入大碗中',
+                        '加入橄榄油、柠檬汁、盐和胡椒调味',
+                        '搅拌均匀即可'
+                    ],
+                    nutrition: '蛋白质28g，碳水化合物38g，脂肪16g，纤维8g'
+                },
+                tofu: {
+                    title: '蔬菜豆腐汤',
+                    image: '🍲',
+                    prepTime: '25分钟',
+                    calories: '180卡',
+                    ingredients: [
+                        '嫩豆腐 200克',
+                        '白菜 100克',
+                        '胡萝卜 1/2根',
+                        '香菇 50克',
+                        '葱 1根',
+                        '姜 2片',
+                        '清鸡汤 400毫升',
+                        '盐和胡椒 少许'
+                    ],
+                    instructions: [
+                        '豆腐切块，蔬菜洗净切好',
+                        '热锅加油，爆香葱姜',
+                        '加入胡萝卜和香菇翻炒',
+                        '倒入鸡汤煮沸',
+                        '加入豆腐和白菜，煮5分钟',
+                        '加盐和胡椒调味，撒上葱花'
+                    ],
+                    nutrition: '蛋白质15g，碳水化合物12g，脂肪10g，纤维6g'
+                },
+                salmon: {
+                    title: '烤三文鱼配蔬菜',
+                    image: '🐟',
+                    prepTime: '30分钟',
+                    calories: '380卡',
+                    ingredients: [
+                        '三文鱼排 200克',
+                        '西兰花 100克',
+                        '胡萝卜 1根',
+                        '橄榄油 15克',
+                        '柠檬 1/2个',
+                        '大蒜 2瓣',
+                        '盐和胡椒 少许',
+                        '迷迭香 少许'
+                    ],
+                    instructions: [
+                        '预热烤箱至200℃',
+                        '三文鱼洗净擦干，撒上盐、胡椒和迷迭香',
+                        '蔬菜洗净切好，与三文鱼一起放在烤盘上',
+                        '淋上橄榄油和柠檬汁，撒上蒜末',
+                        '烤20分钟至三文鱼熟透，蔬菜变软',
+                        '装盘即可食用'
+                    ],
+                    nutrition: '蛋白质34g，碳水化合物12g，脂肪24g，纤维5g'
+                },
+                friedRice: {
+                    title: '蔬菜炒饭',
+                    image: '🌱',
+                    prepTime: '20分钟',
+                    calories: '320卡',
+                    ingredients: [
+                        '糙米 150克（煮熟）',
+                        '胡萝卜 1/2根',
+                        '玉米粒 50克',
+                        '豌豆 50克',
+                        '鸡蛋 2个',
+                        '葱 1根',
+                        '蒜末 5克',
+                        '姜末 5克',
+                        '植物油 10克',
+                        '盐和胡椒 少许',
+                        '酱油 5克（可选）'
+                    ],
+                    instructions: [
+                        '蔬菜洗净切丁，鸡蛋打散',
+                        '热锅加油，炒散鸡蛋，盛起备用',
+                        '再加油，爆香葱姜蒜',
+                        '加入蔬菜翻炒至熟',
+                        '加入米饭和鸡蛋，翻炒均匀',
+                        '加盐、胡椒和酱油调味',
+                        '翻炒均匀即可出锅'
+                    ],
+                    nutrition: '蛋白质12g，碳水化合物52g，脂肪10g，纤维6g'
+                }
+            };
+
+            const recipe = recipeDetails[recipeId];
+            if (recipe) {
+                const modalContent = document.getElementById('modalContent');
+                modalContent.innerHTML = `
+                    <h2 style="text-align: center; margin-bottom: 20px; font-size: 28px; color: #333;">${recipe.image} ${recipe.title}</h2>
+                    <div style="display: flex; justify-content: space-around; margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                        <div><i class="fas fa-clock"></i> 准备时间: ${recipe.prepTime}</div>
+                        <div><i class="fas fa-fire"></i> 热量: ${recipe.calories}</div>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: #667eea; margin-bottom: 15px; font-size: 20px;">食材</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            ${recipe.ingredients.map(ingredient => `<li style="padding: 8px 0; border-bottom: 1px solid #eee;">• ${ingredient}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: #667eea; margin-bottom: 15px; font-size: 20px;">做法步骤</h3>
+                        <ol style="padding-left: 20px;">
+                            ${recipe.instructions.map((instruction, index) => `<li style="padding: 8px 0; line-height: 1.6;">${index + 1}. ${instruction}</li>`).join('')}
+                        </ol>
+                    </div>
+                    <div style="padding: 15px; background: #f0f0f0; border-radius: 10px;">
+                        <h3 style="color: #667eea; margin-bottom: 10px; font-size: 20px;">营养信息</h3>
+                        <p>${recipe.nutrition}</p>
+                    </div>
+                `;
+                document.getElementById('recipeModal').style.display = 'block';
+            }
+        }
+
+        // 关闭食谱详情模态框
+        function closeRecipeModal() {
+            document.getElementById('recipeModal').style.display = 'none';
+        }
+
+        // 检查是否存在现有膳食计划
+        async function checkExistingMealPlan() {
+            try {
+                const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+                if (!token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const response = await fetch('http://localhost:3002/api/diet-plan/active', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success && result.activePlan) {
+                    document.getElementById('noMealPlan').style.display = 'none';
+                    document.getElementById('mealPlanDetails').style.display = 'block';
+                    // 将数据库格式的计划转换为前端显示格式
+                    const frontEndMealPlan = {
+                        goal: result.activePlan.dietary_preferences?.goal || 'maintenance',
+                        calories: result.activePlan.daily_calories,
+                        type: result.activePlan.dietary_preferences?.dietaryType || 'balanced',
+                        restrictions: result.activePlan.dietary_preferences?.restrictions || [],
+                        createdDate: result.activePlan.created_at,
+                        meals: result.activePlan.meal_schedule || []
+                    };
+                    displayMealPlan(frontEndMealPlan);
+                }
+            } catch (error) {
+                console.error('获取膳食计划失败:', error);
+            }
+        }
+
+        // 生成膳食计划
+        async function generateMealPlan() {
+            const dietaryGoal = document.getElementById('dietaryGoal').value;
+            const calorieIntake = document.getElementById('calorieIntake').value;
+            const dietaryType = document.getElementById('dietaryType').value;
+
+            // 获取饮食限制
+            const restrictions = [];
+            if (document.getElementById('noMeat').checked) restrictions.push('noMeat');
+            if (document.getElementById('noFish').checked) restrictions.push('noFish');
+            if (document.getElementById('noDairy').checked) restrictions.push('noDairy');
+            if (document.getElementById('noGluten').checked) restrictions.push('noGluten');
+            if (document.getElementById('noEggs').checked) restrictions.push('noEggs');
+            if (document.getElementById('noNuts').checked) restrictions.push('noNuts');
+
+            // 生成膳食计划数据
+            const mealPlan = {
+                goal: dietaryGoal,
+                calories: calorieIntake,
+                type: dietaryType,
+                restrictions: restrictions,
+                createdDate: new Date().toLocaleDateString('zh-CN'),
+                meals: generateDailyMeals(dietaryGoal, dietaryType, restrictions)
+            };
+
+            try {
+                const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+                if (!token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                // 计算营养成分（这里是简化计算，实际应该根据食物计算）
+                const protein_grams = Math.round(calorieIntake * 0.25 / 4); // 25% 卡路里来自蛋白质
+                const carb_grams = Math.round(calorieIntake * 0.55 / 4); // 55% 卡路里来自碳水化合物
+                const fat_grams = Math.round(calorieIntake * 0.20 / 9); // 20% 卡路里来自脂肪
+                const fiber_grams = Math.round(carb_grams * 0.1); // 假设10%的碳水化合物是纤维
+
+                // 保存到后端
+                const response = await fetch('http://localhost:3002/api/diet-plan', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        plan_name: `${getGoalName(dietaryGoal)}膳食计划`,
+                        daily_calories: parseInt(calorieIntake),
+                        protein_grams: protein_grams,
+                        carb_grams: carb_grams,
+                        fat_grams: fat_grams,
+                        fiber_grams: fiber_grams,
+                        meals_per_day: 4,
+                        meal_schedule: mealPlan.meals,
+                        recommended_foods: [],
+                        restricted_foods: restrictions,
+                        water_target_ml: 2000,
+                        dietary_preferences: {
+                            goal: dietaryGoal,
+                            dietaryType: dietaryType
+                        },
+                        allergies: [],
+                        description: `根据${getGoalName(dietaryGoal)}目标生成的个性化膳食计划`
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    // 显示创建成功消息
+                    alert('膳食计划生成成功！');
+
+                    // 更新页面显示
+                    document.getElementById('noMealPlan').style.display = 'none';
+                    document.getElementById('mealPlanDetails').style.display = 'block';
+                    displayMealPlan(mealPlan);
+                } else {
+                    alert('膳食计划生成失败: ' + result.message);
+                }
+            } catch (error) {
+                console.error('生成膳食计划失败:', error);
+                alert('生成膳食计划失败，请稍后重试');
+            }
+        }
+
+        // 生成每日膳食计划
+        function generateDailyMeals(goal, dietaryType, restrictions) {
+            // 根据目标和饮食类型生成不同的膳食计划
+            const mealTemplates = {
+                weightLoss: {
+                    breakfast: ['燕麦粥配水果', '蔬菜蛋卷', '全麦吐司配鸡蛋'],
+                    lunch: ['鸡胸肉沙拉', '蔬菜豆腐汤', '清蒸鱼配蔬菜'],
+                    dinner: ['烤三文鱼配蔬菜', '瘦肉炒时蔬', '蔬菜汤']
+                },
+                muscleGain: {
+                    breakfast: ['蛋白质奶昔', '鸡蛋蔬菜炒', '全麦面包配鸡蛋和牛油果'],
+                    lunch: ['鸡肉饭', '牛肉沙拉', '三文鱼配糙米'],
+                    dinner: ['牛排配土豆', '鸡胸肉炒杂菜', '鸡蛋蔬菜炒饭']
+                },
+                maintenance: {
+                    breakfast: ['燕麦碗', '鸡蛋三明治', '希腊酸奶配水果'],
+                    lunch: ['藜麦沙拉', '蔬菜汤配全麦面包', '烤鸡配蔬菜'],
+                    dinner: ['烤鱼配糙米', '蔬菜炒饭', '豆腐蔬菜汤']
+                }
+            };
+
+            // 根据饮食类型调整
+            if (dietaryType === 'vegetarian' || restrictions.includes('noMeat')) {
+                // 替换肉类为素食选项
+                mealTemplates.weightLoss.lunch = ['蔬菜沙拉', '豆腐汤', '豆类沙拉'];
+                mealTemplates.muscleGain.lunch = ['豆类沙拉', '豆腐炒饭', '坚果蔬菜沙拉'];
+                mealTemplates.muscleGain.dinner = ['豆类炒杂菜', '豆腐蔬菜煲', '素食炒饭'];
+            }
+
+            // 生成一周的膳食计划
+            const weekDays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            const meals = [];
+
+            weekDays.forEach(day => {
+                const dayGoal = goal || 'maintenance';
+                const dayMeals = mealTemplates[dayGoal];
+
+                meals.push({
+                    day: day,
+                    breakfast: dayMeals.breakfast[Math.floor(Math.random() * dayMeals.breakfast.length)],
+                    lunch: dayMeals.lunch[Math.floor(Math.random() * dayMeals.lunch.length)],
+                    dinner: dayMeals.dinner[Math.floor(Math.random() * dayMeals.dinner.length)],
+                    snacks: ['水果', '坚果', '酸奶', '蔬菜条'][Math.floor(Math.random() * 4)]
+                });
+            });
+
+            return meals;
+        }
+
+        // 显示膳食计划
+        function displayMealPlan(plan) {
+            const mealPlanDetails = document.getElementById('mealPlanDetails');
+            mealPlanDetails.innerHTML = '';
+
+            // 添加计划标题
+            const planHeader = document.createElement('div');
+            planHeader.style.marginBottom = '30px';
+            planHeader.innerHTML = `
+                <h3 style="color: #667eea; margin-bottom: 10px;">${getGoalName(plan.goal)}膳食计划</h3>
+                <p><strong>热量目标：</strong>${plan.calories} 千卡/天 | <strong>饮食类型：</strong>${getDietaryTypeName(plan.type)}</p>
+                <p><strong>生成日期：</strong>${plan.createdDate}</p>
+            `;
+            mealPlanDetails.appendChild(planHeader);
+
+            // 添加每日膳食计划
+            plan.meals.forEach(dayMeal => {
+                const mealPlan = document.createElement('div');
+                mealPlan.className = 'meal-plan';
+                mealPlan.innerHTML = `
+                    <h4><i class="fas fa-utensils"></i> ${dayMeal.day}</h4>
+                    <div class="meal-items">
+                        <div class="meal-item">
+                            <div class="meal-name"><i class="fas fa-coffee"></i> 早餐</div>
+                            <div class="meal-details">${dayMeal.breakfast}</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-name"><i class="fas fa-utensils"></i> 午餐</div>
+                            <div class="meal-details">${dayMeal.lunch}</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-name"><i class="fas fa-moon"></i> 晚餐</div>
+                            <div class="meal-details">${dayMeal.dinner}</div>
+                        </div>
+                        <div class="meal-item">
+                            <div class="meal-name"><i class="fas fa-apple-alt"></i> 零食</div>
+                            <div class="meal-details">${dayMeal.snacks}</div>
+                        </div>
+                    </div>
+                `;
+                mealPlanDetails.appendChild(mealPlan);
+            });
+
+            // 添加重新生成按钮
+            const regenerateBtn = document.createElement('button');
+            regenerateBtn.className = 'generate-button';
+            regenerateBtn.innerHTML = '<i class="fas fa-sync-alt"></i> 重新生成膳食计划';
+            regenerateBtn.addEventListener('click', function () {
+                if (confirm('确定要重新生成膳食计划吗？当前计划将会丢失。')) {
+                    document.getElementById('noMealPlan').style.display = 'block';
+                    document.getElementById('mealPlanDetails').style.display = 'none';
+                }
+            });
+            mealPlanDetails.appendChild(regenerateBtn);
+        }
+
+        // 获取目标名称
+        function getGoalName(goalType) {
+            const goals = {
+                'weightLoss': '减重',
+                'muscleGain': '增肌',
+                'maintenance': '健康维持'
+            };
+            return goals[goalType] || '健康维持';
+        }
+
+        // 获取饮食类型名称
+        function getDietaryTypeName(dietaryType) {
+            const types = {
+                'balanced': '均衡饮食',
+                'highProtein': '高蛋白',
+                'lowCarb': '低碳水',
+                'vegetarian': '素食',
+                'vegan': '纯素食'
+            };
+            return types[dietaryType] || '均衡饮食';
+        }
+    </script>
+</body>
+
+</html>
