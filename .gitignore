@@ -163,3 +163,7 @@ vite.config.ts.timestamp-*
 .DS_Store
 Thumbs.db
 
+# 本地个人文档（仅保留在本地，不上传）
+项目面试指南.md
+阿里云服务器部署指南.md
+
